@@ -6,13 +6,13 @@ import (
 	"log"
 	"net/http"
 	"os"
-	"path/filepath"
 	"strconv"
 	"time"
 
 	"github.com/keepdevops/cofiswarm-observer/internal/alertstore"
 	"github.com/keepdevops/cofiswarm-observer/internal/bustail"
 	"github.com/keepdevops/cofiswarm-observer/internal/httpapi"
+	"github.com/keepdevops/cofiswarm-observer/internal/xdgpath"
 )
 
 func main() {
@@ -37,8 +37,8 @@ func main() {
 			durationEnv("COFISWARM_PRESENCE_TTL", 45*time.Second),
 			durationEnv("COFISWARM_HELLO_INTERVAL", 15*time.Second),
 		)
-		// Persist alerts across restarts when a state root is configured (the deploy
-		// sets COFISWARM_VAR_LIB). Off in bare dev; override the path with
+		// Persist alerts across restarts under the XDG state root (the deploy points
+		// XDG_DATA_HOME at the FHS tree). Override the path with
 		// COFISWARM_OBSERVER_ALERTS (or "off" to disable). The live roster is not
 		// persisted — it self-heals from announce/hello on startup.
 		if path := alertsPath(); path != "" {
@@ -72,7 +72,7 @@ func main() {
 }
 
 // alertsPath returns where to persist alerts: COFISWARM_OBSERVER_ALERTS wins ("off"
-// disables); otherwise derive from COFISWARM_VAR_LIB. Empty means no persistence.
+// disables); otherwise $XDG_DATA_HOME/cofiswarm/observer/alerts.json. Empty means no persistence.
 func alertsPath() string {
 	if p := os.Getenv("COFISWARM_OBSERVER_ALERTS"); p != "" {
 		if p == "off" {
@@ -80,11 +80,7 @@ func alertsPath() string {
 		}
 		return p
 	}
-	lib := os.Getenv("COFISWARM_VAR_LIB")
-	if lib == "" {
-		return ""
-	}
-	return filepath.Join(lib, "cofiswarm", "observer", "alerts.json")
+	return xdgpath.State("observer", "alerts.json")
 }
 
 // intEnv reads an int from env, falling back to def (malformed values are logged, not silent).

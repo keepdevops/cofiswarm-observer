@@ -1,17 +1,16 @@
 package httpapi
 
 import (
-	"github.com/keepdevops/cofiswarm-observer/internal/xdgpath"
 	_ "embed"
 	"encoding/json"
 	"net/http"
-	"os"
 	"path/filepath"
 
 	"github.com/keepdevops/cofiswarm-observer/internal/bustail"
 	"github.com/keepdevops/cofiswarm-observer/internal/dockerstat"
 	"github.com/keepdevops/cofiswarm-observer/internal/metrics"
 	"github.com/keepdevops/cofiswarm-observer/internal/sysstat"
+	"github.com/keepdevops/cofiswarm-observer/internal/xdgpath"
 )
 
 //go:embed index.html
@@ -92,13 +91,5 @@ func (s *Server) Handler() http.Handler {
 }
 
 func DefaultDirs() (plugins, logs string) {
-	plugins = xdgpath.State("observer", "plugins")
-	if lib := os.Getenv("COFISWARM_VAR_LIB"); lib != "" {
-		plugins = filepath.Join(lib, "cofiswarm", "observer", "plugins")
-	}
-	logRoot := os.Getenv("COFISWARM_VAR_LOG")
-	if logRoot == "" {
-		logRoot = xdgpath.LogRoot()
-	}
-	return plugins, filepath.Join(logRoot, "agent_logs")
+	return xdgpath.State("observer", "plugins"), xdgpath.Log("agent_logs")
 }
