@@ -1,6 +1,9 @@
 # cofiswarm-observer
 
-Telemetry plugins + agent log sinks. FHS: `/var/lib/cofiswarm/observer/plugins`, `/var/log/cofiswarm/agent_logs`.
+Telemetry plugins + agent log sinks. Paths (XDG): plugins in `$XDG_DATA_HOME/cofiswarm/observer/plugins`, alerts in
+`$XDG_DATA_HOME/cofiswarm/observer/alerts.json`, agent log sinks in
+`$XDG_STATE_HOME/cofiswarm/agent_logs`. The deployed stack points the XDG vars at
+`~/cofiswarm/fhs`; unset, they default to `~/.local/share` / `~/.local/state`.
 
 Default: `:8016`
 
