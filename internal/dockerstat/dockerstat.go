@@ -143,12 +143,16 @@ func (c *Client) fetch() Snapshot {
 func (c *Client) stats(name string) (cpu float64, memUsed, memTotal uint64) {
 	var s struct {
 		CPU struct {
-			Usage  struct{ Total uint64 `json:"total_usage"` } `json:"cpu_usage"`
+			Usage struct {
+				Total uint64 `json:"total_usage"`
+			} `json:"cpu_usage"`
 			System uint64 `json:"system_cpu_usage"`
 			Online uint64 `json:"online_cpus"`
 		} `json:"cpu_stats"`
 		PreCPU struct {
-			Usage  struct{ Total uint64 `json:"total_usage"` } `json:"cpu_usage"`
+			Usage struct {
+				Total uint64 `json:"total_usage"`
+			} `json:"cpu_usage"`
 			System uint64 `json:"system_cpu_usage"`
 		} `json:"precpu_stats"`
 		Mem struct {
